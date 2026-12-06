@@ -8,6 +8,7 @@ import queue
 import threading
 import time
 import subprocess as sp
+import sys
 from typing import Literal
 from pathlib import Path
 
@@ -17,6 +18,8 @@ CONFIG: dict = json.loads(CONFIG_PATH.read_text(encoding="utf-8")) if CONFIG_PAT
 
 TRYCLOUDFLARE_RE = re.compile(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com")
 TRYCLOUDFLARE_TOKENIZED_RE = re.compile(r"Registered tunnel connection")
+
+CREATION_FLAGS = sp.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 # CONFIGURATION
 
@@ -140,14 +143,16 @@ class Tunnel:
             return self
 
         CMD = self.build_command()
-        
+
         self._process = sp.Popen(
             CMD,
+            stdin=sp.DEVNULL,
             stdout=sp.DEVNULL,
             stderr=sp.PIPE,
             text=True,
             encoding="utf-8",
-            errors="replace"
+            errors="replace",
+            creationflags=CREATION_FLAGS,
         )
 
         lines: queue.Queue[str] = queue.Queue()
